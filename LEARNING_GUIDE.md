@@ -700,5 +700,52 @@ manual date adjustment needed.
 
 ---
 
-*(Further lessons will be appended here as we build: AI drafting
-placeholder, security deep dive, and demo polish.)*
+## Lesson 15 — AI Drafting Placeholder
+
+**Objective:** Demonstrate the UX shape of an "AI-assisted drafting"
+feature — structured data in, an editable narrative out — without
+actually integrating a real AI/LLM service, honoring the project's
+no-external-dependency stance.
+
+**Key concepts:**
+- The "AI" here is a plain, deterministic template function
+  (`draftSitrepNarrative`) that turns a `SitrepReport` (already fetched
+  from Lesson 14's `/reports/sitrep`) into prose using string
+  interpolation and a couple of `if` branches for the assessment
+  paragraph — no model, no API call, no network request beyond the
+  SITREP data itself. This is a legitimate placeholder pattern: it proves
+  out the interaction (generate → review → edit → copy) so that swapping
+  in a real drafting assistant later is a localized change to one
+  function's internals, not a redesign of the page.
+- Deliberately built as a **frontend-only** feature reusing existing data,
+  rather than a new backend endpoint — turning JSON into prose doesn't
+  need a database query, so adding one would just be an unnecessary extra
+  network round trip and a backend responsibility that doesn't belong
+  there.
+- The draft is an editable `<textarea>`, not read-only output — the
+  premise is that a human always reviews and can correct anything before
+  it's used, never that generated text is authoritative.
+
+**What we built:** `frontend/src/lib/draftSitrep.ts` and
+`AiDraftingPage.tsx` — a SITREP date picker, a "Regenerate draft" button,
+and an editable draft textarea with a copy-to-clipboard button. Verified
+in a real browser: the draft correctly lists that day's incidents and
+active patrols in prose, and the rule-based assessment paragraph
+correctly escalates to "Elevated threat level" when a critical-priority
+incident is present in the selected day's data (tested against
+`INC-2026-0018`, confirming the branch logic actually fires, not just
+that it compiles).
+
+**You should be able to answer:**
+1. Why does this feature need no new backend endpoint, when almost every
+   other page in this app talks to one?
+2. What would have to change to swap this placeholder for a real AI
+   drafting service, and what would *not* have to change?
+3. Why is the draft editable rather than a read-only preview?
+
+**Checkpoint questions:** see the end of the Lesson 15 chat message.
+
+---
+
+*(Further lessons will be appended here as we build: security deep dive
+and demo polish.)*

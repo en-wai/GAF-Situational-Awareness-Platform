@@ -32,6 +32,9 @@ export function AppHeader() {
           <NavLink to="/reports" className={NAV_LINK_CLASS}>
             Reports
           </NavLink>
+          <NavLink to="/ai-drafting" className={NAV_LINK_CLASS}>
+            AI Drafting
+          </NavLink>
         </nav>
       </div>
       <div className="flex items-center gap-4">

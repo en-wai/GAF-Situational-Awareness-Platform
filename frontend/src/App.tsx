@@ -1,5 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider } from "./auth/AuthContext";
+import { AiDraftingPage } from "./pages/AiDraftingPage";
 import { DashboardPage } from "./pages/DashboardPage";
 import { IncidentDetailPage } from "./pages/incidents/IncidentDetailPage";
 import { IncidentFormPage } from "./pages/incidents/IncidentFormPage";
@@ -103,6 +104,14 @@ export default function App() {
             element={
               <ProtectedRoute>
                 <ReportsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/ai-drafting"
+            element={
+              <ProtectedRoute>
+                <AiDraftingPage />
               </ProtectedRoute>
             }
           />

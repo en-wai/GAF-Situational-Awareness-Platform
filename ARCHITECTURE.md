@@ -104,3 +104,6 @@ limitation to be honest about when presenting this to officers.
 - No weapons targeting or fires-control functionality.
 - No surveillance capability (e.g., no camera/sensor ingestion).
 - No claim of security accreditation or production readiness.
+- No real AI/LLM integration — the "AI Drafting" page (Lesson 15) composes
+  text with deterministic, rule-based templates that run entirely in the
+  browser; no external AI service is called and no data leaves the app.
