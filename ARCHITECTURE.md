@@ -83,7 +83,7 @@ GAF SA/
 ├── DEMO_SCRIPT.md            (added near the end)
 ├── docker-compose.yml       Orchestrates db + backend + frontend
 ├── .env.example             Template for local environment variables
-├── backend/                  FastAPI application (Lesson 2+)
+├── backend/                  FastAPI application (Lesson 4+)
 ├── frontend/                  React + TS + Vite application (later lesson)
 └── database/
     └── init/                 SQL schema + seed data scripts

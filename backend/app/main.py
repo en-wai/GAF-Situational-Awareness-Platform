@@ -1,0 +1,16 @@
+from fastapi import FastAPI
+
+from app.api import health
+
+app = FastAPI(
+    title="GAF Operational Awareness Platform (Demo) API",
+    description="Fictional/simulated demo data only — see ARCHITECTURE.md and SECURITY_NOTES.md.",
+    version="0.1.0",
+)
+
+app.include_router(health.router, tags=["health"])
+
+
+@app.get("/")
+async def root():
+    return {"name": "GAF OAP Demo API", "docs": "/docs"}

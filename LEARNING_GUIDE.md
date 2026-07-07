@@ -121,7 +121,48 @@ password.
 
 ---
 
-*(Further lessons will be appended here as we build: backend project
-structure & auth, incident CRUD API, frontend scaffold, dashboard, map,
-patrol planning, facilities, reports, AI drafting placeholder, RBAC deep
-dive, and the security/demo lessons.)*
+## Lesson 4 — FastAPI Project Structure & Health Check
+
+**Objective:** Stand up the backend service itself — a runnable FastAPI app,
+wired into Docker Compose, with a health-check endpoint that proves it can
+actually reach the database (not just that the process starts).
+
+**Key concepts:**
+- Config is read from environment variables via `pydantic-settings`
+  (`app/config.py`), not hardcoded — Docker Compose assembles `DATABASE_URL`
+  and `SECRET_KEY` from `.env` at compose time and injects them as plain
+  env vars into the container.
+- SQLAlchemy's **async** engine (`asyncpg` driver) matches FastAPI's async
+  request handlers — a sync driver would block the event loop under load.
+- The backend never runs `create_all()` or migrations against the schema —
+  `database/init/02_schema.sql` remains the single source of truth (see
+  Lesson 2); the app only ever queries tables that already exist.
+- `docker-compose.yml`'s `depends_on: db: condition: service_healthy` means
+  the backend container won't even start until Postgres's own healthcheck
+  passes — avoiding a race where the API boots before the DB is ready.
+- Mounting `./backend:/app` as a volume plus `uvicorn --reload` gives live
+  code reload during development, without rebuilding the image on every
+  change — important since Lessons 5-8 will iterate on this backend a lot.
+
+**What we built:** `backend/app/{main,config,database}.py`,
+`backend/app/api/health.py`, `backend/Dockerfile`, `backend/.dockerignore`,
+`backend/requirements.txt`, the real `backend` service in
+`docker-compose.yml` (replacing the commented placeholder), and
+`API_DOCS.md`. Verified by building and starting the container and
+confirming `GET /health` returns `{"status": "ok", "database": "connected"}`
+and `GET /docs` serves the interactive Swagger UI.
+
+**You should be able to answer:**
+1. Why does `/health` run a real query instead of just returning `200 OK`
+   unconditionally?
+2. Why an async SQLAlchemy engine instead of the classic sync one?
+3. Why doesn't the backend create or migrate tables itself?
+
+**Checkpoint questions:** see the end of the Lesson 4 chat message.
+
+---
+
+*(Further lessons will be appended here as we build: authentication & RBAC,
+incident CRUD API, patrol CRUD API, facilities API, frontend scaffold,
+dashboard, map, patrol planning, reports, AI drafting placeholder, security
+deep dive, and demo polish.)*

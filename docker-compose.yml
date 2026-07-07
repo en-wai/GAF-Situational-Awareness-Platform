@@ -1,7 +1,6 @@
 # GAF Operational Awareness Platform — Demo only, simulated data.
-# This file is built up incrementally across lessons. Right now only the
-# database service is real; backend/frontend are commented placeholders
-# that will be filled in during Lesson 4 and Lesson 9.
+# This file is built up incrementally across lessons. db + backend are now
+# real; frontend is still a commented placeholder, filled in during Lesson 9.
 
 services:
   db:
@@ -23,18 +22,21 @@ services:
       timeout: 5s
       retries: 5
 
-  # backend:
-  #   build: ./backend
-  #   container_name: gaf_oap_backend
-  #   depends_on:
-  #     db:
-  #       condition: service_healthy
-  #   environment:
-  #     DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
-  #     SECRET_KEY: ${SECRET_KEY}
-  #   ports:
-  #     - "${BACKEND_PORT}:8000"
-  #   # Added in Lesson 4
+  backend:
+    build: ./backend
+    container_name: gaf_oap_backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      SECRET_KEY: ${SECRET_KEY}
+    ports:
+      - "${BACKEND_PORT}:8000"
+    volumes:
+      - ./backend:/app
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 
   # frontend:
   #   build: ./frontend
