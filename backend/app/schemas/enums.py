@@ -53,3 +53,12 @@ class PatrolStatus(str, Enum):
     active = "active"
     completed = "completed"
     cancelled = "cancelled"
+
+
+class FacilityType(str, Enum):
+    military = "military"
+    police = "police"
+    hospital = "hospital"
+    bridge = "bridge"
+    airstrip = "airstrip"
+    district_capital = "district_capital"

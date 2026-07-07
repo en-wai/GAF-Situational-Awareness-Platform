@@ -11,7 +11,7 @@ purely the MVP teaching build.
 - [x] Lesson 5 — Authentication & role-based access control (demo roles)
 - [x] Lesson 6 — Incident CRUD API
 - [x] Lesson 7 — Patrol CRUD API
-- [ ] Lesson 8 — Facilities/assets API
+- [x] Lesson 8 — Facilities/assets API
 - [ ] Lesson 9 — Frontend scaffold (React + TS + Vite + Tailwind), login page
 - [ ] Lesson 10 — Dashboard page (stats, charts, activity feed)
 - [ ] Lesson 11 — Interactive map (incidents, patrol routes, facilities, filters)

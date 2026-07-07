@@ -93,15 +93,35 @@ per patrol (`400` on collision).
 ### `DELETE /patrols/{id}/waypoints/{waypoint_id}`
 Removes a single waypoint.
 
+### `GET /facilities`
+List facilities. Filters: `region_id`, `facility_type`; `limit`/`offset`
+pagination, ordered by name.
+
+### `GET /facilities/{id}`
+Single facility, or `404`.
+
+### `POST /facilities`
+Creates a facility. Restricted to `admin`, `army_hq`, `brigade`, `battalion`.
+Unlike incidents/patrols, facilities have no code, no `created_by`, and no
+timestamps — the schema treats them as reference/asset data, not
+event/activity data (see `DATABASE_SCHEMA.md`).
+
+### `PATCH /facilities/{id}`
+Partial update; same rules as incidents/patrols for updating `latitude`/
+`longitude` together.
+
+### `DELETE /facilities/{id}`
+Hard delete, `admin` only.
+
 ## Auditing (Lesson 6)
 
-Every login, every incident create/update/delete, and every patrol/waypoint
-create/update/delete writes a row to `audit_log` (`LOGIN_SUCCESS`,
-`CREATE_INCIDENT`, `UPDATE_INCIDENT`, `DELETE_INCIDENT`, `CREATE_PATROL`,
-`UPDATE_PATROL`, `DELETE_PATROL`, `ADD_WAYPOINT`, `DELETE_WAYPOINT`) in the
-same DB transaction as the action itself, via `app/audit.py`'s
-`log_audit()`. Update actions record exactly which fields changed in the
-`details` JSONB column.
+Every login, and every incident/patrol/waypoint/facility create/update/
+delete, writes a row to `audit_log` (`LOGIN_SUCCESS`, `CREATE_INCIDENT`,
+`UPDATE_INCIDENT`, `DELETE_INCIDENT`, `CREATE_PATROL`, `UPDATE_PATROL`,
+`DELETE_PATROL`, `ADD_WAYPOINT`, `DELETE_WAYPOINT`, `CREATE_FACILITY`,
+`UPDATE_FACILITY`, `DELETE_FACILITY`) in the same DB transaction as the
+action itself, via `app/audit.py`'s `log_audit()`. Update actions record
+exactly which fields changed in the `details` JSONB column.
 
 ## Conventions (established Lesson 4, applies to every future endpoint)
 

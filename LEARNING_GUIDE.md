@@ -308,6 +308,47 @@ zero orphaned waypoint rows. Every action shows up correctly in
 
 ---
 
-*(Further lessons will be appended here as we build: facilities API,
-frontend scaffold, dashboard, map, patrol planning, reports, AI drafting
-placeholder, security deep dive, and demo polish.)*
+## Lesson 8 — Facilities/Assets API
+
+**Objective:** Round out the backend's data model with the last entity —
+facilities — completing the same CRUD/RBAC/audit pattern for a table
+that's structurally simpler than incidents or patrols.
+
+**Key concepts:**
+- Facilities have no `created_by` and no timestamps in the schema (Lesson
+  2) — a deliberate distinction from incidents/patrols. Facilities are
+  reference/asset data ("this hospital exists here"), not event/activity
+  data ("this happened, reported by this person, at this time"). The API
+  reflects that distinction rather than papering over it with columns the
+  schema doesn't have.
+- With three CRUD routers now sharing the same shape (`WRITE_ROLES`/
+  `READ_ROLES` split, dynamic `SET` clause update, lat/lon-together
+  validator, audit log on every mutation), the repeated pattern itself
+  becomes the thing worth noticing — a good moment to ask whether it's
+  *worth* extracting a shared helper yet (see checkpoint question 3).
+
+**What we built:** `FacilityType` enum, `backend/app/schemas/
+facilities.py`, `backend/app/api/facilities.py` (`GET/POST /facilities`,
+`GET/PATCH/DELETE /facilities/{id}`). Verified end-to-end: listing and
+filtering by region/type against the Lesson 3 seed facilities, create,
+update, RBAC blocking non-admin delete (`403`), admin delete succeeding,
+and every action appearing correctly in `audit_log`.
+
+**You should be able to answer:**
+1. Why don't facilities have a `created_by` column, unlike incidents and
+   patrols?
+2. What's the risk of copy-pasting the CRUD pattern a fourth time (for
+   some future entity) without extracting a shared helper — and what's the
+   risk of extracting one *too early*, after only three examples?
+3. Why does `update_facility`'s dynamic `SET` clause remain safe from SQL
+   injection even though it's built with an f-string, same reasoning as
+   Lesson 6's incident update?
+
+**Checkpoint questions:** see the end of the Lesson 8 chat message.
+
+---
+
+*(Further lessons will be appended here as we build: frontend scaffold,
+dashboard, map, patrol planning, reports, AI drafting placeholder, security
+deep dive, and demo polish. This closes out the backend-only lessons —
+Lesson 9 is where a real browsable UI shows up.)*
