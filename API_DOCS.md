@@ -123,6 +123,19 @@ delete, writes a row to `audit_log` (`LOGIN_SUCCESS`, `CREATE_INCIDENT`,
 action itself, via `app/audit.py`'s `log_audit()`. Update actions record
 exactly which fields changed in the `details` JSONB column.
 
+## CORS (Lesson 9)
+
+The frontend (`http://localhost:5173`) and API (`http://localhost:8000`)
+are different origins as far as the browser is concerned, since they're
+different ports. `CORSMiddleware` in `app/main.py` allows the origin(s)
+listed in the `CORS_ORIGINS` env var (comma-separated; defaults to
+`http://localhost:5173`). Without this, every fetch from the frontend to
+the API fails silently in the browser with `TypeError: Failed to fetch`
+and — easy to miss when debugging — **no corresponding line in the
+backend's logs at all**, since the browser blocks the request before it
+would otherwise be sent/read. If a future frontend is served from a
+different origin, add it to `CORS_ORIGINS`.
+
 ## Conventions (established Lesson 4, applies to every future endpoint)
 
 - All request/response bodies are validated Pydantic schemas — no raw dicts.

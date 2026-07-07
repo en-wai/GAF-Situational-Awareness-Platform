@@ -20,16 +20,17 @@ built so far.
 
 ## Setup instructions
 
-*(To be completed as each part of the stack comes online — the database and
-Docker Compose setup arrives in Lesson 2, the backend in Lesson 4, the
-frontend in Lesson 9.)*
-
-Once complete, the intended flow will be:
-
 ```bash
 cp .env.example .env
 docker compose up --build
 ```
+
+First run only: the database seed data (`database/init/*.sql`) is applied
+automatically by Postgres's own first-boot mechanism, but only against an
+*empty* data volume. If you ever recreate the `gaf_oap_db` volume from
+scratch this still applies automatically; if you're resuming a volume that
+already existed before `04_demo_data.sql` was added, see that file's
+comments for how to apply it manually instead.
 
 - Frontend: http://localhost:5173
 - Backend API docs (Swagger UI): http://localhost:8000/docs
@@ -38,9 +39,22 @@ docker compose up --build
 
 ## Demo credentials
 
-*(Added in Lesson 5 once authentication exists. All demo accounts will use
-clearly fake passwords documented here in plain sight — this is intentional
-and safe because the entire system contains no real data.)*
+All demo accounts (see `database/init/04_demo_data.sql`, Lesson 3) share the
+password below. This is intentional and safe because the entire system
+contains no real data — do not reuse this password anywhere real.
+
+| Username | Role | Unit |
+|---|---|---|
+| `admin_demo` | admin | GAF Headquarters |
+| `j.owusu` | army_hq | GAF Headquarters - Operations |
+| `a.boateng` | brigade | 2 Infantry Brigade, Kumasi |
+| `k.adjei` | brigade | Northern Command Brigade, Tamale |
+| `s.appiah` | battalion | 5 Battalion, Sekondi |
+| `m.issah` | battalion | 3 Battalion, Wa |
+| `d.tetteh` | observer | Regional Coordination Office, Accra |
+| `r.asante` | observer *(inactive account)* | Regional Coordination Office, Ho |
+
+Password for all of the above: `gaf-demo-2026`
 
 ## Documentation index
 

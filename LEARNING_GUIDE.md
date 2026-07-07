@@ -348,7 +348,66 @@ and every action appearing correctly in `audit_log`.
 
 ---
 
-*(Further lessons will be appended here as we build: frontend scaffold,
-dashboard, map, patrol planning, reports, AI drafting placeholder, security
-deep dive, and demo polish. This closes out the backend-only lessons —
-Lesson 9 is where a real browsable UI shows up.)*
+## Lesson 9 — Frontend Scaffold, Login Page
+
+**Objective:** Stand up the React frontend and prove the full login round
+trip works end to end against the real backend, in a real browser — not
+just Swagger UI.
+
+**Key concepts:**
+- Tailwind CSS v4's Vite plugin (`@tailwindcss/vite`) replaces the old
+  `tailwind.config.js` + PostCSS setup from v3 — content detection is
+  automatic and the only required change is `@import "tailwindcss";` in
+  the main CSS file. Worth knowing which major version a project is on
+  before copying older tutorials.
+- `AuthContext` persists the JWT in `localStorage` and re-validates it via
+  `GET /auth/me` on every app load — so a page refresh doesn't lose the
+  session, but a token that's since expired or been invalidated (user
+  deactivated) is caught immediately instead of trusting stale client state.
+- `ProtectedRoute` redirects to `/login` while `loading` is still resolving
+  the stored token, not just when there's no user yet — otherwise a logged-in
+  user refreshing the page would flash through the login screen before the
+  `/auth/me` check finishes.
+- **The bug that mattered most this lesson:** the backend had no CORS
+  configuration at all. Every fetch from the frontend (`:5173`) to the API
+  (`:8000`) failed silently with `TypeError: Failed to fetch` in the
+  browser — and critically, **nothing showed up in the backend's logs**,
+  because the browser blocks same-origin-policy-violating requests before
+  they'd otherwise complete, meaning "check the server logs" (the usual
+  first debugging move) tells you nothing here. Testing only through
+  Swagger UI in Lessons 4-8 never would have caught this, since Swagger UI
+  is served *from* the API itself — same-origin, no CORS involved. This is
+  exactly why "start the dev server and use the feature in a browser"
+  matters even when the API already has passing tests: some bugs only
+  exist at the boundary between two running services, not inside either
+  one. Fixed with `CORSMiddleware` in `app/main.py`, configured via a new
+  `CORS_ORIGINS` env var (see `API_DOCS.md`).
+
+**What we built:** `frontend/` scaffolded with Vite's `react-ts` template
+plus Tailwind v4 and React Router; `src/api/client.ts` (typed fetch
+wrapper), `src/auth/AuthContext.tsx`, `src/routes/ProtectedRoute.tsx`,
+`src/pages/LoginPage.tsx`, and a `DashboardPlaceholder.tsx` that just proves
+the round trip (real dashboard is Lesson 10). Wired into
+`docker-compose.yml` with a dev-mode volume mount (plus an anonymous
+`/app/node_modules` volume so the container's own install isn't shadowed
+by the host bind mount). Fixed the CORS gap on the backend. Verified in an
+actual browser: login with a demo user succeeds and lands on the protected
+placeholder page, wrong password shows an inline error, session survives a
+full page reload, and logout correctly redirects back to `/login`.
+
+**You should be able to answer:**
+1. Why did the missing-CORS bug produce zero backend log lines, unlike
+   almost every other kind of request failure?
+2. Why does `ProtectedRoute` need a separate `loading` state instead of
+   just checking `if (!user) redirect`?
+3. Why did seven-plus lessons of testing through Swagger UI never surface
+   the CORS bug, when the very first real frontend request hit it
+   immediately?
+
+**Checkpoint questions:** see the end of the Lesson 9 chat message.
+
+---
+
+*(Further lessons will be appended here as we build: dashboard, map,
+patrol planning, reports, AI drafting placeholder, security deep dive, and
+demo polish.)*

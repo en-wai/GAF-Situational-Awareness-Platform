@@ -1,6 +1,6 @@
 # GAF Operational Awareness Platform — Demo only, simulated data.
-# This file is built up incrementally across lessons. db + backend are now
-# real; frontend is still a commented placeholder, filled in during Lesson 9.
+# This file is built up incrementally across lessons. db, backend, and
+# frontend are all real services now.
 
 services:
   db:
@@ -32,22 +32,28 @@ services:
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
       SECRET_KEY: ${SECRET_KEY}
+      CORS_ORIGINS: http://localhost:${FRONTEND_PORT}
     ports:
       - "${BACKEND_PORT}:8000"
     volumes:
       - ./backend:/app
     command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 
-  # frontend:
-  #   build: ./frontend
-  #   container_name: gaf_oap_frontend
-  #   depends_on:
-  #     - backend
-  #   environment:
-  #     VITE_API_BASE_URL: ${VITE_API_BASE_URL}
-  #   ports:
-  #     - "${FRONTEND_PORT}:5173"
-  #   # Added in Lesson 9
+  frontend:
+    build: ./frontend
+    container_name: gaf_oap_frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    environment:
+      VITE_API_BASE_URL: ${VITE_API_BASE_URL}
+    ports:
+      - "${FRONTEND_PORT}:5173"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules # anonymous volume: keeps the container's own
+      # install from being shadowed by the host bind mount above, which
+      # has no node_modules on the host.
 
 volumes:
   gaf_oap_db_data:
