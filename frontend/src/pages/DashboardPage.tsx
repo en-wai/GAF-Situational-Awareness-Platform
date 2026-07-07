@@ -1,37 +1,10 @@
 import { useEffect, useState } from "react";
 import { fetchDashboardSummary, type DashboardSummary } from "../api/dashboard";
 import { ActivityFeed } from "../components/ActivityFeed";
+import { AppHeader } from "../components/AppHeader";
 import { HorizontalBarChart, type BarDatum } from "../components/HorizontalBarChart";
 import { StatTile } from "../components/StatTile";
-import { useAuth } from "../auth/AuthContext";
-
-// Categorical order + color assignment is fixed per chart (never re-sorted by
-// value) — see LEARNING_GUIDE.md Lesson 10 for why. Colors are the dataviz
-// skill's validated dark-mode categorical slots, re-validated against this
-// app's actual surface color (Tailwind slate-950, #020617), not the skill's
-// default dark surface.
-const INCIDENT_STATUS_ORDER: [string, string][] = [
-  ["open", "#3987e5"],
-  ["under_review", "#199e70"],
-  ["closed", "#c98500"],
-];
-
-const PATROL_STATUS_ORDER: [string, string][] = [
-  ["planned", "#3987e5"],
-  ["active", "#199e70"],
-  ["completed", "#c98500"],
-  ["cancelled", "#008300"],
-];
-
-// Priority is a 4-step severity ladder, a direct fit for the skill's reserved
-// status palette (good/warning/serious/critical) rather than generic categorical
-// hues — see LEARNING_GUIDE.md Lesson 10.
-const PRIORITY_ORDER: [string, string][] = [
-  ["low", "#0ca30c"],
-  ["medium", "#fab219"],
-  ["high", "#ec835a"],
-  ["critical", "#d03b3b"],
-];
+import { INCIDENT_STATUS_ORDER, PATROL_STATUS_ORDER, PRIORITY_ORDER } from "../lib/colors";
 
 function toBarData(counts: Record<string, number>, order: [string, string][]): BarDatum[] {
   return order.map(([key, color]) => ({
@@ -42,7 +15,6 @@ function toBarData(counts: Record<string, number>, order: [string, string][]): B
 }
 
 export function DashboardPage() {
-  const { user, logout } = useAuth();
   const [summary, setSummary] = useState<DashboardSummary | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -54,23 +26,7 @@ export function DashboardPage() {
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100">
-      <header className="flex items-center justify-between border-b border-slate-800 px-6 py-4">
-        <div>
-          <h1 className="text-base font-semibold">GAF Operational Awareness Platform</h1>
-          <p className="text-xs text-slate-500">Demo — simulated data only</p>
-        </div>
-        <div className="flex items-center gap-4">
-          <span className="text-sm text-slate-400">
-            {user?.full_name} · {user?.role}
-          </span>
-          <button
-            onClick={logout}
-            className="rounded-lg border border-slate-700 px-3 py-1.5 text-sm text-slate-300 hover:bg-slate-800"
-          >
-            Log out
-          </button>
-        </div>
-      </header>
+      <AppHeader />
 
       <main className="mx-auto max-w-5xl px-6 py-8">
         {error && (

@@ -14,7 +14,7 @@ purely the MVP teaching build.
 - [x] Lesson 8 — Facilities/assets API
 - [x] Lesson 9 — Frontend scaffold (React + TS + Vite + Tailwind), login page
 - [x] Lesson 10 — Dashboard page (stats, charts, activity feed)
-- [ ] Lesson 11 — Interactive map (incidents, patrol routes, facilities, filters)
+- [x] Lesson 11 — Interactive map (incidents, patrol routes, facilities, filters)
 - [ ] Lesson 12 — Incident management UI
 - [ ] Lesson 13 — Patrol planning UI
 - [ ] Lesson 14 — Reports (SITREP, weekly summary, patrol summary, hotspot summary)

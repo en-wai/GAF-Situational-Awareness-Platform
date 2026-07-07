@@ -466,6 +466,77 @@ session's own login/CRUD test traffic — genuine data, not a bug).
 
 ---
 
-*(Further lessons will be appended here as we build: the interactive map,
-patrol planning, reports, AI drafting placeholder, security deep dive, and
-demo polish.)*
+## Lesson 11 — Interactive Map
+
+**Objective:** Plot incidents, patrol routes, and facilities on a real map
+with Leaflet, with layer toggles and filters, reusing Lesson 10's color
+system so the same category reads as the same color everywhere in the app.
+
+**Key concepts:**
+- `GET /map/data` bundles all three layers in one call and does **no
+  server-side filtering** — a deliberate contrast with the incidents/
+  patrols/facilities list endpoints. Those filter server-side because
+  they're built to scale past what fits in a browser tab; the map's whole
+  dataset is small enough to load once and filter/toggle instantly
+  client-side, trading payload size for zero round-trips per checkbox.
+- Incidents and facilities render as Leaflet `CircleMarker`s (SVG), not the
+  default `L.Marker` with its PNG pin icon — the default marker icon's
+  asset paths are a well-known bundler headache (Vite/webpack don't
+  resolve Leaflet's relative image imports out of the box). `CircleMarker`
+  sidesteps the whole problem and lets marker fill color be set directly
+  from the app's own palette.
+- Color assignment was extracted into `src/lib/colors.ts` specifically so
+  the dashboard's bar charts and the map's markers/routes are guaranteed
+  to agree — incident priority uses the same status-palette mapping, and
+  incident/patrol status use the same fixed categorical order, in both
+  places.
+- The layer/filter control panel **doubles as the legend** — every
+  checkbox carries the same color swatch used on the map, so the "legend
+  always present for ≥2 series" rule is satisfied without a second,
+  separate legend box competing for space.
+
+**Two more real bugs, caught only by loading the actual page (not by a
+clean `tsc`/`vite build`):**
+1. **Stale container dependencies.** `leaflet`/`react-leaflet` were
+   installed on the host, which updated `package.json` and the lockfile —
+   but the frontend container's `node_modules` lives in a separate
+   anonymous Docker volume that isn't rebuilt just because the image is.
+   `docker compose up -d --build` alone left the container running its
+   *old* `node_modules`, missing the new packages entirely, even after a
+   successful rebuild. Fixed with `docker compose up -d --build -V`
+   (`-V` / `--renew-anon-volumes` forces Compose to discard and recreate
+   anonymous volumes instead of reusing them).
+2. **Tiles loaded but stayed invisible.** Network requests for map tiles
+   all returned `200`, and the `<img>` elements had `naturalWidth: 256`
+   (real pixel data, fully loaded) — but every tile sat at `opacity: 0`
+   forever. Leaflet's tile fade-in transition got stuck mid-animation,
+   almost certainly from React 19 StrictMode's intentional double-mount
+   of effects in development colliding with Leaflet's own DOM/timer
+   state (Leaflet wasn't designed for a map instance to be initialized,
+   torn down, and reinitialized within milliseconds). Fixed by disabling
+   the purely-cosmetic fade animation (`fadeAnimation={false}` on
+   `MapContainer`) rather than fighting StrictMode.
+
+**What we built:** `backend/app/api/maps.py` (`GET /map/data`),
+`backend/app/schemas/map.py`; on the frontend, `src/lib/colors.ts` (shared
+by `DashboardPage` and `MapPage`), `AppHeader` (shared nav, also
+retrofitted onto `DashboardPage`), and `MapPage` — a Leaflet map centered
+on Ghana with incident/facility markers, patrol route polylines, click
+popups, and a combined layer-toggle/filter/legend panel. Verified in an
+actual browser: tiles render, all three layers plot at the correct
+coordinates, incident and patrol popups show correct data on click, and
+the priority filter checkbox correctly hides/shows markers.
+
+**You should be able to answer:**
+1. Why does `/map/data` skip server-side filtering when every other list
+   endpoint in this API filters server-side?
+2. Why `CircleMarker` instead of Leaflet's default marker icon?
+3. Why did installing a new npm package on the host not actually reach the
+   running container, even after rebuilding the image?
+
+**Checkpoint questions:** see the end of the Lesson 11 chat message.
+
+---
+
+*(Further lessons will be appended here as we build: patrol planning,
+reports, AI drafting placeholder, security deep dive, and demo polish.)*

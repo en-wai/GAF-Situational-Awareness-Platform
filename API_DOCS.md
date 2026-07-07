@@ -132,6 +132,15 @@ endpoint rather than the frontend pulling full incident/patrol lists and
 counting client-side, so the dashboard doesn't need to fetch and hold
 every row just to show a count.
 
+### `GET /map/data`
+Bundles everything the map plots — all incidents (with lat/lon), all
+patrols (with their full ordered waypoint list), all facilities — in one
+call. Same read-role set as the list endpoints. Unlike the incidents/
+patrols/facilities list endpoints, this has **no server-side filters**:
+the dataset is small enough to load in full and filter/toggle client-side
+against data already in memory, trading a slightly larger one-time payload
+for zero network round-trips per filter change.
+
 ## CORS (Lesson 9)
 
 The frontend (`http://localhost:5173`) and API (`http://localhost:8000`)
