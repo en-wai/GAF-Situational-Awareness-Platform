@@ -15,8 +15,11 @@ as a learning project. See `LEARNING_GUIDE.md` for the full course, and
 
 ## Status
 
-Under active, lesson-by-lesson construction. See `ROADMAP.md` for what's
-built so far.
+All 17 lessons in `ROADMAP.md` are complete: full-stack app (auth, RBAC,
+incident/patrol/facility CRUD, dashboard, interactive map, reports, an
+AI-drafting placeholder), documentation, and a security review. See
+`LEARNING_GUIDE.md` for the lesson-by-lesson build log and `DEMO_SCRIPT.md`
+for a guided walkthrough.
 
 ## Setup instructions
 

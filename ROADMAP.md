@@ -20,7 +20,7 @@ purely the MVP teaching build.
 - [x] Lesson 14 — Reports (SITREP, weekly summary, patrol summary, hotspot summary)
 - [x] Lesson 15 — AI Drafting placeholder page (local rule-based structuring, no external API)
 - [x] Lesson 16 — Security deep dive & `SECURITY_NOTES.md`
-- [ ] Lesson 17 — Demo polish, `DEMO_SCRIPT.md`, final walkthrough
+- [x] Lesson 17 — Demo polish, `DEMO_SCRIPT.md`, final walkthrough
 
 Each lesson updates `LEARNING_GUIDE.md` with what was learned and produces
 working, runnable code at every step.

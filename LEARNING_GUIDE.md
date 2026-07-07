@@ -798,4 +798,54 @@ in `backend/app/api/auth.py`; cross-references added from `README.md` and
 
 ---
 
-*(Further lessons will be appended here as we build: demo polish.)*
+## Lesson 17 — Demo Polish, `DEMO_SCRIPT.md`, Final Walkthrough
+
+**Objective:** Close out the build with a final correctness pass across
+every role and every page, and a practical script for actually presenting
+this to a non-technical audience.
+
+**Key concepts:**
+- The final walkthrough was done as the **`observer` role specifically**,
+  not `admin` — every earlier lesson's manual testing happened as a
+  write-capable role, so a full read-only pass across every single page
+  (dashboard, map, incidents list/detail, patrols list/detail including
+  the waypoint form, reports, AI drafting) was the one path that hadn't
+  been exercised end-to-end in one session. It passed cleanly — no new
+  bugs, which is itself useful signal after five real bugs turned up
+  across Lessons 9-13.
+- Server-side RBAC was re-verified directly (not just "the button is
+  hidden"): an `observer` token was used to attempt `DELETE /incidents/20`
+  and `POST /incidents` directly against the API, both correctly returning
+  `403`. Confirms the frontend's `canWrite`/`canDelete` (Lesson 12) really
+  is UX-only, backed by real server-side enforcement, not the only line of
+  defense.
+- Also verified the inactive demo account (`r.asante`) is correctly
+  rejected at login — `is_active` enforcement (Lesson 5) working as
+  designed, not just present in the code.
+- `DEMO_SCRIPT.md` leads with the same framing sentence as every other
+  doc in this repo ("simulated data only, not accredited, not a
+  deployment") — consistency across `README.md`, `ARCHITECTURE.md`, and
+  the script itself matters more here than anywhere else, since this is
+  the one document meant to be read out loud to people who won't read the
+  others.
+
+**What we built:** `DEMO_SCRIPT.md` (framing, an 8-step walkthrough with
+suggested talking points, anticipated questions with honest answers) and
+updated `README.md`'s status section to reflect a complete build.
+
+**You should be able to answer:**
+1. Why was testing as `observer` specifically valuable at this stage, when
+   RBAC had already been unit-verified per-lesson as each feature was built?
+2. Why does `DEMO_SCRIPT.md` tell the presenter to state the "simulated
+   data only" framing *before* anything else, rather than at the end or
+   only if asked?
+3. Why verify RBAC by calling the API directly with `curl`/`PowerShell`
+   *and* by checking the UI, instead of trusting either alone?
+
+**Checkpoint questions:** see the end of the Lesson 17 chat message.
+
+---
+
+*(All 17 lessons complete. This project is done as a teaching build —
+see `DEMO_SCRIPT.md` to present it, `SECURITY_NOTES.md` for what would
+need to change before it touched anything real.)*
