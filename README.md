@@ -73,3 +73,7 @@ Password for all of the above: `gaf-demo-2026`
 No classified data. No real operational data. No real credentials. No live
 tracking. No weapons targeting. No surveillance functionality. No real
 personnel tracking. No deployment claim. **Demo only.**
+
+See `SECURITY_NOTES.md` for the full picture, including the gaps: no TLS, no
+rate limiting on login, JWTs in `localStorage` rather than `httpOnly` cookies,
+and what would actually need to change before this touched anything real.

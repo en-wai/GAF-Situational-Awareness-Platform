@@ -33,6 +33,17 @@ async def login(
     user = result.mappings().first()
 
     if user is None or not user["password_ok"] or not user["is_active"]:
+        # Failed attempts are audited too (not just successes) — without
+        # this, a brute-force or credential-stuffing attempt against this
+        # API would leave no trace anywhere. user_id is null when the
+        # username itself doesn't match any account.
+        await log_audit(
+            db,
+            user_id=user["id"] if user is not None else None,
+            action="LOGIN_FAILURE",
+            details={"username": form_data.username},
+        )
+        await db.commit()
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Incorrect username or password",

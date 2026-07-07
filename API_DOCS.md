@@ -19,7 +19,9 @@ Intended for Docker healthchecks and quick manual checks, not for clients.
 Standard OAuth2 password flow (form-encoded `username`/`password`, not
 JSON) — this is what makes Swagger UI's built-in "Authorize" button work
 out of the box at `/docs`. Returns a JWT bearer token on success. All demo
-accounts (see Lesson 3 seed data) share the password `gaf-demo-2026`.
+accounts (see Lesson 3 seed data) share the password `gaf-demo-2026`. Both
+successful and failed attempts are audited (`LOGIN_SUCCESS`/
+`LOGIN_FAILURE`, the latter added Lesson 16) — see `SECURITY_NOTES.md`.
 
 ### `GET /auth/me`
 Returns the current user, resolved from the bearer token. Requires

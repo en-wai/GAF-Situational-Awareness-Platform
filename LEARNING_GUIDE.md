@@ -747,5 +747,55 @@ that it compiles).
 
 ---
 
-*(Further lessons will be appended here as we build: security deep dive
-and demo polish.)*
+## Lesson 16 — Security Deep Dive & `SECURITY_NOTES.md`
+
+**Objective:** Actually review the accumulated security-relevant code
+(auth, RBAC, CORS, audit logging, SQL construction) rather than write a
+generic security document, and fix the one gap worth fixing at this
+stage.
+
+**Key concepts:**
+- A security document that only lists what's *done* and omits what
+  *isn't* is worse than no document — `SECURITY_NOTES.md` names concrete
+  gaps (no TLS, no rate limiting on login, JWT in `localStorage`, no audit
+  log access tier) alongside what's actually in place, because that's what
+  makes the document useful to someone deciding whether to trust the
+  system.
+- **Re-reading the actual code surfaced one real, fixable gap:** logins
+  only ever logged `LOGIN_SUCCESS` — a failed login (wrong password,
+  nonexistent username, brute-force attempt) left no trace anywhere in
+  `audit_log`, despite the audit infrastructure already existing exactly
+  for this. Fixed by logging `LOGIN_FAILURE` (with `user_id` when the
+  account exists, `null` plus the attempted username in `details` when it
+  doesn't) in the same failure branch, before raising `401`. Verified by
+  triggering both a wrong-password and a nonexistent-username failure and
+  confirming both landed in `audit_log` correctly.
+- The dynamic `SET`/`_counts_by` SQL patterns from Lessons 6-8 and 10 got
+  re-examined under an explicit security lens (not just "does it work") —
+  confirmed safe because the interpolated identifiers only ever come from
+  fixed, developer-defined sources (Pydantic field names, hardcoded
+  literals), never from caller input, with the finding written down so a
+  future change to either pattern has to consciously re-justify safety
+  rather than assume the shape is fine because it was fine once.
+
+**What we built:** `SECURITY_NOTES.md` (data classification, auth,
+authorization, input handling/SQL injection review, transport/network,
+secrets, audit trail, explicit non-goals, and a prioritized "what would
+need to change for real deployment" list); the `LOGIN_FAILURE` audit fix
+in `backend/app/api/auth.py`; cross-references added from `README.md` and
+`API_DOCS.md`.
+
+**You should be able to answer:**
+1. Why was logging only `LOGIN_SUCCESS` (and not `LOGIN_FAILURE`) a real
+   gap, not just an inconsistency?
+2. Why does storing the JWT in `localStorage` avoid needing CSRF
+   protection, and what does that trade-off cost instead?
+3. What's the difference between "this SQL pattern is safe" and "this SQL
+   pattern is currently safe because of how it's called" — and why does
+   `SECURITY_NOTES.md` document the second, more precise claim?
+
+**Checkpoint questions:** see the end of the Lesson 16 chat message.
+
+---
+
+*(Further lessons will be appended here as we build: demo polish.)*
