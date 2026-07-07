@@ -23,6 +23,9 @@ export function AppHeader() {
           <NavLink to="/map" className={NAV_LINK_CLASS}>
             Map
           </NavLink>
+          <NavLink to="/incidents" className={NAV_LINK_CLASS}>
+            Incidents
+          </NavLink>
         </nav>
       </div>
       <div className="flex items-center gap-4">

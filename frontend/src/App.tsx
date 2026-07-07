@@ -1,6 +1,9 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider } from "./auth/AuthContext";
 import { DashboardPage } from "./pages/DashboardPage";
+import { IncidentDetailPage } from "./pages/incidents/IncidentDetailPage";
+import { IncidentFormPage } from "./pages/incidents/IncidentFormPage";
+import { IncidentsListPage } from "./pages/incidents/IncidentsListPage";
 import { LoginPage } from "./pages/LoginPage";
 import { MapPage } from "./pages/MapPage";
 import { ProtectedRoute } from "./routes/ProtectedRoute";
@@ -24,6 +27,38 @@ export default function App() {
             element={
               <ProtectedRoute>
                 <MapPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/incidents"
+            element={
+              <ProtectedRoute>
+                <IncidentsListPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/incidents/new"
+            element={
+              <ProtectedRoute>
+                <IncidentFormPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/incidents/:id"
+            element={
+              <ProtectedRoute>
+                <IncidentDetailPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/incidents/:id/edit"
+            element={
+              <ProtectedRoute>
+                <IncidentFormPage />
               </ProtectedRoute>
             }
           />

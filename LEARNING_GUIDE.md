@@ -538,5 +538,58 @@ the priority filter checkbox correctly hides/shows markers.
 
 ---
 
+## Lesson 12 — Incident Management UI
+
+**Objective:** A full create/read/update/delete UI for incidents, driven
+entirely by the Lesson 6 API, with the frontend mirroring (not
+re-implementing) the backend's RBAC rules.
+
+**Key concepts:**
+- `GET /regions` (new, small addition this lesson) exists purely because
+  every write form needs a region dropdown, and nothing had exposed
+  regions over the API before now — a good example of a "supporting"
+  endpoint that isn't about any one feature, discovered by actually trying
+  to build the form rather than planned upfront.
+- `src/lib/roles.ts`'s `canWrite`/`canDelete` are **UX, not security** —
+  they hide buttons a user's role would get a `403` for anyway, but the
+  real enforcement is still `require_role(...)` server-side (Lesson 6).
+  Hiding the delete button for a `brigade` user doesn't protect anything by
+  itself; the API would refuse the request regardless.
+- One form component (`IncidentFormPage`) serves both `/incidents/new` and
+  `/incidents/:id/edit` — `useParams().id` presence is the only branch
+  between create and edit mode, avoiding two near-identical forms drifting
+  apart over time.
+- The list page filters server-side (query params to `GET /incidents`) —
+  unlike the map's client-side filtering (Lesson 11) — because incidents
+  are meant to scale past what's comfortable to hold in a browser tab all
+  at once; pagination only makes sense with server-side filtering too.
+- Delete requires an explicit **confirm step** (button becomes "Confirm
+  delete" + a "Cancel" appears) rather than a browser `confirm()` dialog —
+  keeps the interaction inside React's own state instead of a blocking
+  native dialog, and reads more clearly as "are you sure" in context.
+
+**What we built:** `backend/app/api/regions.py` (`GET /regions`); on the
+frontend, `src/api/incidents.ts`, `src/lib/roles.ts`, `src/components/
+Badge.tsx`, `src/lib/datetimeLocal.ts`, and three pages under `src/pages/
+incidents/`: `IncidentsListPage` (filters, pagination, badges),
+`IncidentFormPage` (shared create/edit), `IncidentDetailPage` (view, edit
+link, delete with confirm step). Verified end-to-end in a real browser:
+list + filter + pagination, viewing a seeded incident, editing its status
+and confirming the change persisted, creating a new incident (server-
+generated code `INC-2026-0021`), and deleting it as `admin` after
+confirming `brigade` couldn't see the delete button at all.
+
+**You should be able to answer:**
+1. Why do `canWrite`/`canDelete` on the frontend not actually secure
+   anything by themselves?
+2. Why does `IncidentFormPage` need `useParams().id` to be its *only*
+   fork between create and edit, rather than being handed a boolean prop?
+3. Why does the incident list filter server-side while the map filters
+   client-side, when both are "the same data, filtered by category"?
+
+**Checkpoint questions:** see the end of the Lesson 12 chat message.
+
+---
+
 *(Further lessons will be appended here as we build: patrol planning,
 reports, AI drafting placeholder, security deep dive, and demo polish.)*

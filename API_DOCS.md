@@ -141,6 +141,12 @@ the dataset is small enough to load in full and filter/toggle client-side
 against data already in memory, trading a slightly larger one-time payload
 for zero network round-trips per filter change.
 
+### `GET /regions`
+All 16 regions (id, name, capital). Any authenticated role. Static
+reference data (Lesson 2/3) — added in Lesson 12 because every write form
+(incidents, and later patrols/facilities) needs it for a region dropdown,
+and nothing had exposed it via the API until then.
+
 ## CORS (Lesson 9)
 
 The frontend (`http://localhost:5173`) and API (`http://localhost:8000`)
