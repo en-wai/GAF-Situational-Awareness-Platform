@@ -1,0 +1,127 @@
+# Learning Guide — GAF Operational Awareness Platform
+
+This document is a running course. Each lesson gets an entry here summarizing
+what you learned, what you built, and what questions you should be able to
+answer afterward. Treat it as your revision notes.
+
+---
+
+## Lesson 1 — Architecture & Tech Stack
+
+**Objective:** Understand the overall shape of the system and why each piece
+of the stack was chosen over its alternatives.
+
+**Key concepts:**
+- Three-tier architecture: browser (React) → API (FastAPI) → database
+  (PostgreSQL/PostGIS).
+- The API is the *only* thing allowed to talk to the database — this is the
+  core security boundary of the whole system.
+- Every technology choice was driven by: fit for a GIS-heavy, data-integrity-
+  sensitive application, and an honest security posture for a "no external
+  dependency / no data leaves the network" demo.
+
+**What we built:** Top-level project folders (`backend/`, `frontend/`,
+`database/init/`), initial documentation (`ARCHITECTURE.md`, `README.md`,
+`ROADMAP.md`), and a Docker Compose skeleton with the database service.
+
+**You should be able to answer:**
+1. Why can't the browser talk to the database directly?
+2. Why was PostGIS chosen over MongoDB or plain MySQL?
+3. Why is Leaflet a better fit than Google Maps for this specific demo's
+   security posture?
+
+**Checkpoint questions:** see the end of the Lesson 1 chat message.
+
+---
+
+## Lesson 2 — PostgreSQL + PostGIS Schema & Docker Compose
+
+**Objective:** Design a normalized, spatially-aware schema for incidents,
+patrols, and facilities, and stand it up as a Dockerized Postgres/PostGIS
+service.
+
+**Key concepts:**
+- PostGIS extends Postgres with `geometry`/`geography` types and spatial
+  functions (`ST_MakeLine`, GiST indexes) so location data can be queried
+  efficiently instead of stored as plain lat/long floats.
+- `geometry(Point,4326)` was chosen over `geography` for cheaper planar
+  math at country scale — the tradeoff is needing `ST_Transform` if precise
+  meter-based distance math is ever required.
+- `CHECK` constraints instead of native Postgres `ENUM` types, so adding a
+  new incident type later doesn't require a schema migration.
+- A shared `regions` lookup table keeps incidents/patrols/facilities
+  groupable by exact foreign key rather than fuzzy text matching.
+- Docker Compose service startup order: extensions → schema → reference
+  data, applied automatically via `database/init/*.sql` on first container
+  boot.
+
+**What we built:** `docker-compose.yml` (db service only — backend/frontend
+stay commented out until Lessons 4/9), `database/init/01_extensions.sql`,
+`02_schema.sql`, `03_reference_data.sql`, `DATABASE_SCHEMA.md`, and a `.env`
+with demo-only placeholder credentials. Verified by running
+`docker compose up -d db` and confirming: the `gaf_oap_db` container reports
+healthy, the `postgis` extension (3.4.3) is installed, all 8 tables
+(`regions`, `users`, `incidents`, `patrols`, `patrol_waypoints`,
+`facilities`, `audit_log`, `spatial_ref_sys`) exist, and all 16 Ghana
+regions loaded correctly into the `regions` table.
+
+**You should be able to answer:**
+1. Why use `CHECK` constraints instead of native `ENUM` types here?
+2. Why is the patrol route line derived at query time instead of stored as
+   its own geometry column?
+3. Why does `regions` exist as its own table instead of a free-text column
+   on `incidents`?
+
+**Checkpoint questions:** see the end of the Lesson 2 chat message.
+
+---
+
+## Lesson 3 — Seed Data
+
+**Objective:** Populate the schema with a realistic, internally-consistent
+set of fictional demo data so every later lesson (API, dashboard, map,
+reports) has something real to work against.
+
+**Key concepts:**
+- Seed data should exercise *every* value of every `CHECK`-constrained
+  column at least once (every incident type, priority, status,
+  verification status, patrol type/status, facility type) — otherwise a UI
+  bug in handling one enum value won't surface until real data hits it.
+- Referencing other seeded rows by natural key (`(SELECT id FROM regions
+  WHERE name = 'Ashanti')`, `(SELECT id FROM users WHERE username =
+  'a.boateng')`) instead of hardcoded IDs keeps the seed file readable and
+  resilient to insert-order changes.
+- `pgcrypto`'s `crypt()`/`gen_salt('bf')` hashes demo passwords with real
+  bcrypt at seed time, so Lesson 5's login flow will work against this data
+  immediately instead of needing a re-seed later.
+- Docker's `docker-entrypoint-initdb.d` scripts only run once, against an
+  *empty* data volume, on first container creation. Adding a new numbered
+  script (`04_demo_data.sql`) after the volume already exists doesn't
+  re-trigger it — it has to be applied manually (`docker cp` + `psql -f`)
+  against the running container, or the volume has to be recreated from
+  scratch.
+
+**What we built:** `database/init/04_demo_data.sql` — 8 demo users (one per
+role except two each for brigade/battalion/observer), 20 incidents spread
+across all 16 regions and all 8 incident types, 8 patrols (mix of
+completed/active/planned, covering foot/mobile/riverine/air), 22 ordered
+patrol waypoints, and 12 facilities across all 6 facility types. Added
+`pgcrypto` to `01_extensions.sql`. Verified by applying the script to the
+running `gaf_oap_db` container and confirming row counts, enum coverage,
+and that every seeded password hash verifies against the shared demo
+password.
+
+**You should be able to answer:**
+1. Why seed data by natural key subquery instead of hardcoded numeric IDs?
+2. Why does every `CHECK`-constrained value need at least one seeded row?
+3. Why didn't just adding `04_demo_data.sql` to `database/init/` get it
+   picked up automatically, and what are the two ways to fix that?
+
+**Checkpoint questions:** see the end of the Lesson 3 chat message.
+
+---
+
+*(Further lessons will be appended here as we build: backend project
+structure & auth, incident CRUD API, frontend scaffold, dashboard, map,
+patrol planning, facilities, reports, AI drafting placeholder, RBAC deep
+dive, and the security/demo lessons.)*
