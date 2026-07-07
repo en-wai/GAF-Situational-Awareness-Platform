@@ -123,6 +123,15 @@ delete, writes a row to `audit_log` (`LOGIN_SUCCESS`, `CREATE_INCIDENT`,
 action itself, via `app/audit.py`'s `log_audit()`. Update actions record
 exactly which fields changed in the `details` JSONB column.
 
+### `GET /dashboard/summary`
+Aggregate counts for the dashboard: incident totals by status/priority,
+patrol totals by status, facility total, and the 10 most recent
+`audit_log` entries (joined with username). Read-only — same role set as
+list endpoints, including `observer`. This is a purpose-built aggregate
+endpoint rather than the frontend pulling full incident/patrol lists and
+counting client-side, so the dashboard doesn't need to fetch and hold
+every row just to show a count.
+
 ## CORS (Lesson 9)
 
 The frontend (`http://localhost:5173`) and API (`http://localhost:8000`)

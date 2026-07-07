@@ -408,6 +408,64 @@ full page reload, and logout correctly redirects back to `/login`.
 
 ---
 
-*(Further lessons will be appended here as we build: dashboard, map,
+## Lesson 10 — Dashboard Page
+
+**Objective:** Give the frontend a real landing page — KPI stat tiles,
+category breakdown charts, and a recent-activity feed — backed by a
+purpose-built aggregate endpoint instead of the frontend counting rows
+itself.
+
+**Key concepts:**
+- `GET /dashboard/summary` runs `GROUP BY` aggregate queries and returns
+  *counts*, not raw rows — the frontend never has to fetch every incident
+  just to show "20 total, 5 open." This is the same instinct as Lesson 7's
+  list-endpoint-skips-waypoints decision: don't ship data nobody's going
+  to iterate over.
+- Chart color was assigned by the data's *job*, not by habit: incident/
+  patrol **status** (workflow stage — open/under_review/closed,
+  planned/active/completed/cancelled) got fixed-order **categorical**
+  colors, while incident **priority** (an inherent 4-step severity ladder:
+  low/medium/high/critical) got the **reserved status palette**
+  (good/warning/serious/critical) instead — a direct 1:1 semantic fit that
+  categorical colors would have wasted.
+- The categorical palette was **validated against this app's actual dark
+  surface** (Tailwind `slate-950`, `#020617`), not eyeballed and not left
+  at some skill's generic default surface — `scripts/validate_palette.js`
+  confirmed the CVD separation and contrast before any bar got painted.
+- Category order is **fixed**, never sorted by value — "open" is always
+  the same color in the same position whether it has 5 incidents or 0,
+  because color identity has to stay stable for a chart to be scannable
+  session to session.
+- **A real dev-environment bug, not a code bug:** editing frontend files
+  didn't hot-reload at all — Docker Desktop on Windows doesn't forward
+  filesystem change events into a bind-mounted container, so Vite's
+  default watcher (`chokidar`) never fired, and every edit silently needed
+  a manual container restart to show up. Fixed with `server.watch.
+  usePolling: true` in `vite.config.ts`, confirmed by editing a component
+  and watching it hot-reload without a restart.
+
+**What we built:** `backend/app/api/dashboard.py` (`GET /dashboard/
+summary`) and `backend/app/schemas/dashboard.py`; on the frontend,
+`StatTile`, `HorizontalBarChart` (hand-built, not a charting library, since
+these are simple fixed-category count bars), `ActivityFeed`, and
+`DashboardPage` replacing Lesson 9's placeholder. Verified in an actual
+browser: correct totals, correct bar proportions and colors for all three
+breakdowns, and a real, accurately-ordered activity feed (dominated by the
+session's own login/CRUD test traffic — genuine data, not a bug).
+
+**You should be able to answer:**
+1. Why does incident priority use the status palette while incident status
+   uses categorical colors, when both are "4ish categories with counts"?
+2. Why was the categorical palette re-validated against `#020617` instead
+   of trusting the skill's example validation against its own default
+   surface?
+3. Why did this bug (files not hot-reloading) only show up now, and not
+   during Lesson 9's backend-adjacent frontend work?
+
+**Checkpoint questions:** see the end of the Lesson 10 chat message.
+
+---
+
+*(Further lessons will be appended here as we build: the interactive map,
 patrol planning, reports, AI drafting placeholder, security deep dive, and
 demo polish.)*
