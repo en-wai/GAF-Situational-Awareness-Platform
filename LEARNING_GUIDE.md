@@ -162,7 +162,51 @@ and `GET /docs` serves the interactive Swagger UI.
 
 ---
 
-*(Further lessons will be appended here as we build: authentication & RBAC,
-incident CRUD API, patrol CRUD API, facilities API, frontend scaffold,
-dashboard, map, patrol planning, reports, AI drafting placeholder, security
-deep dive, and demo polish.)*
+## Lesson 5 — Authentication & Role-Based Access Control
+
+**Objective:** Let a demo user log in and get a token that later endpoints
+can use to know *who* they are and *what* they're allowed to do.
+
+**Key concepts:**
+- Verifying passwords with Postgres's own `pgcrypto` `crypt()` function
+  (instead of a second bcrypt library in Python) means there's exactly one
+  hashing implementation in the whole system — the one used to seed users
+  in Lesson 3 is the same one that verifies logins.
+- The standard OAuth2 "password flow" (`OAuth2PasswordRequestForm`,
+  form-encoded `username`/`password`) isn't about OAuth as a protocol here
+  — it's used because FastAPI's Swagger UI has a built-in "Authorize"
+  button that speaks exactly this flow, so `/docs` becomes a fully clickable
+  login-and-test environment for free.
+- A JWT proves *who logged in*, not *what they're currently allowed to do*.
+  `get_current_user` re-reads the user's row from the database on every
+  request instead of trusting the token's embedded role — so revoking a
+  user or changing their role takes effect on their very next request,
+  instead of waiting up to 8 hours for the token to expire.
+- `require_role(*roles)` is a dependency *factory* — it returns a dependency
+  customized per-endpoint (e.g. `Depends(require_role("admin",
+  "army_hq"))`), so RBAC rules live next to the endpoint they protect
+  instead of in a central if/else block that's easy to forget to update.
+
+**What we built:** `backend/app/security.py` (JWT issue/decode),
+`backend/app/dependencies.py` (`get_current_user`, `require_role`),
+`backend/app/api/auth.py` (`POST /auth/login`, `GET /auth/me`),
+`backend/app/schemas/auth.py`. Verified end-to-end: login with a valid demo
+user returns a token, `/auth/me` with that token returns the right user,
+and three failure paths (wrong password, inactive user, garbage token) all
+correctly return `401`.
+
+**You should be able to answer:**
+1. Why does `require_role` depend on `get_current_user` re-querying the
+   database instead of just checking the role already embedded in the JWT?
+2. Why use `pgcrypto`'s `crypt()` instead of a Python bcrypt library?
+3. What's the practical difference between "authenticated" (`get_current_user`)
+   and "authorized" (`require_role`)?
+
+**Checkpoint questions:** see the end of the Lesson 5 chat message.
+
+---
+
+*(Further lessons will be appended here as we build: incident CRUD API,
+patrol CRUD API, facilities API, frontend scaffold, dashboard, map, patrol
+planning, reports, AI drafting placeholder, security deep dive, and demo
+polish.)*

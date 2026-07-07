@@ -8,7 +8,7 @@ purely the MVP teaching build.
 - [x] Lesson 2 — PostgreSQL + PostGIS schema design & Docker Compose db service
 - [x] Lesson 3 — Seed data (simulated Ghana-based incidents, patrols, facilities)
 - [x] Lesson 4 — FastAPI project structure, config, and first health-check endpoint
-- [ ] Lesson 5 — Authentication & role-based access control (demo roles)
+- [x] Lesson 5 — Authentication & role-based access control (demo roles)
 - [ ] Lesson 6 — Incident CRUD API
 - [ ] Lesson 7 — Patrol CRUD API
 - [ ] Lesson 8 — Facilities/assets API
