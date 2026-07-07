@@ -43,6 +43,13 @@ export function IncidentFormPage() {
 
   const [regions, setRegions] = useState<Region[]>([]);
   const [form, setForm] = useState<IncidentInput>(EMPTY_FORM);
+  // Latitude/longitude are edited as free text, not coerced to Number on
+  // every keystroke — see the identical note in PatrolDetailPage.tsx: a
+  // controlled number input that re-parses on each change snaps back to 0
+  // the instant the user types a lone "-", eating the sign before the rest
+  // of a negative coordinate can be typed. Only parsed at submit time.
+  const [latitudeText, setLatitudeText] = useState(String(EMPTY_FORM.latitude));
+  const [longitudeText, setLongitudeText] = useState(String(EMPTY_FORM.longitude));
   const [loading, setLoading] = useState(isEdit);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -54,7 +61,7 @@ export function IncidentFormPage() {
   useEffect(() => {
     if (!isEdit) return;
     getIncident(Number(id))
-      .then((incident) =>
+      .then((incident) => {
         setForm({
           title: incident.title,
           incident_type: incident.incident_type,
@@ -70,17 +77,27 @@ export function IncidentFormPage() {
           verification_status: incident.verification_status,
           source_reliability: incident.source_reliability,
           has_attachments: incident.has_attachments,
-        }),
-      )
+        });
+        setLatitudeText(String(incident.latitude));
+        setLongitudeText(String(incident.longitude));
+      })
       .catch(() => setError("Could not load this incident."))
       .finally(() => setLoading(false));
   }, [id, isEdit]);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
-    setSubmitting(true);
     setError(null);
-    const payload = { ...form, occurred_at: fromDatetimeLocal(form.occurred_at) };
+
+    const latitude = Number(latitudeText);
+    const longitude = Number(longitudeText);
+    if (Number.isNaN(latitude) || Number.isNaN(longitude)) {
+      setError("Latitude and longitude must be valid numbers.");
+      return;
+    }
+
+    setSubmitting(true);
+    const payload = { ...form, latitude, longitude, occurred_at: fromDatetimeLocal(form.occurred_at) };
     try {
       const incident = isEdit ? await updateIncident(Number(id), payload) : await createIncident(payload);
       navigate(`/incidents/${incident.id}`);
@@ -192,23 +209,25 @@ export function IncidentFormPage() {
             <div>
               <label className={labelClass}>Latitude</label>
               <input
-                type="number"
-                step="any"
+                type="text"
+                inputMode="decimal"
                 required
                 className={inputClass}
-                value={form.latitude}
-                onChange={(e) => setForm({ ...form, latitude: Number(e.target.value) })}
+                value={latitudeText}
+                onFocus={(e) => e.target.select()}
+                onChange={(e) => setLatitudeText(e.target.value)}
               />
             </div>
             <div>
               <label className={labelClass}>Longitude</label>
               <input
-                type="number"
-                step="any"
+                type="text"
+                inputMode="decimal"
                 required
                 className={inputClass}
-                value={form.longitude}
-                onChange={(e) => setForm({ ...form, longitude: Number(e.target.value) })}
+                value={longitudeText}
+                onFocus={(e) => e.target.select()}
+                onChange={(e) => setLongitudeText(e.target.value)}
               />
             </div>
           </div>

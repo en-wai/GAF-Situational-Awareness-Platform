@@ -6,6 +6,9 @@ import { IncidentFormPage } from "./pages/incidents/IncidentFormPage";
 import { IncidentsListPage } from "./pages/incidents/IncidentsListPage";
 import { LoginPage } from "./pages/LoginPage";
 import { MapPage } from "./pages/MapPage";
+import { PatrolDetailPage } from "./pages/patrols/PatrolDetailPage";
+import { PatrolFormPage } from "./pages/patrols/PatrolFormPage";
+import { PatrolsListPage } from "./pages/patrols/PatrolsListPage";
 import { ProtectedRoute } from "./routes/ProtectedRoute";
 
 export default function App() {
@@ -59,6 +62,38 @@ export default function App() {
             element={
               <ProtectedRoute>
                 <IncidentFormPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/patrols"
+            element={
+              <ProtectedRoute>
+                <PatrolsListPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/patrols/new"
+            element={
+              <ProtectedRoute>
+                <PatrolFormPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/patrols/:id"
+            element={
+              <ProtectedRoute>
+                <PatrolDetailPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/patrols/:id/edit"
+            element={
+              <ProtectedRoute>
+                <PatrolFormPage />
               </ProtectedRoute>
             }
           />

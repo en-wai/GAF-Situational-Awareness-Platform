@@ -16,7 +16,7 @@ purely the MVP teaching build.
 - [x] Lesson 10 — Dashboard page (stats, charts, activity feed)
 - [x] Lesson 11 — Interactive map (incidents, patrol routes, facilities, filters)
 - [x] Lesson 12 — Incident management UI
-- [ ] Lesson 13 — Patrol planning UI
+- [x] Lesson 13 — Patrol planning UI
 - [ ] Lesson 14 — Reports (SITREP, weekly summary, patrol summary, hotspot summary)
 - [ ] Lesson 15 — AI Drafting placeholder page (local rule-based structuring, no external API)
 - [ ] Lesson 16 — Security deep dive & `SECURITY_NOTES.md`

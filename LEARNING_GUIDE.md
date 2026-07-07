@@ -591,5 +591,61 @@ confirming `brigade` couldn't see the delete button at all.
 
 ---
 
-*(Further lessons will be appended here as we build: patrol planning,
-reports, AI drafting placeholder, security deep dive, and demo polish.)*
+## Lesson 13 — Patrol Planning UI
+
+**Objective:** Extend the Lesson 12 CRUD-UI pattern to patrols, including
+managing the waypoint sub-resource (Lesson 7's `/patrols/{id}/waypoints`)
+directly from the patrol detail page.
+
+**Key concepts:**
+- The patrol form never touches waypoints — same reasoning as the backend
+  (Lesson 7): waypoints are a separate sub-resource with their own add/
+  remove endpoints, so the detail page (not the edit form) is where a
+  route actually gets built, one waypoint at a time.
+- The "next sequence" shown in the add-waypoint field is computed from
+  `patrol.waypoints.length + 1` and recalculated after every reload — a
+  small UX nicety so the operator doesn't have to mentally track which
+  sequence numbers are already taken.
+
+**A real, previously-latent bug found by typing like an actual user
+would** (not by using the `form_input` tool, which sets values directly
+and never exercises this path): every latitude/longitude field was a
+controlled `<input type="number">` that re-parsed `Number(e.target.value)`
+on *every keystroke*. Typing a negative coordinate character-by-character
+— exactly how a real operator enters a Ghanaian longitude, which is
+always negative — hits an intermediate state where the field contains
+just `"-"`. That's not a valid number, so the browser's own number-input
+value getter reports `""` at that instant, `Number("")` is `0`, and the
+controlled input snaps back to `0` *before* the rest of the digits are
+typed — silently eating the sign. The result: `-1.3` saved as `1.3`, a
+wrong-hemisphere coordinate, with no error anywhere. Fixed by switching
+these fields to plain text input (`type="text" inputMode="decimal"`)
+backed by local string state, parsed to `Number` only once, at submit
+time — never re-coerced mid-edit. Applied to both the incident form
+(Lesson 12) and the patrol waypoint form, since both had the identical
+latent bug.
+
+**What we built:** `frontend/src/api/patrols.ts`; `PatrolsListPage`,
+`PatrolFormPage` (shared create/edit, patrol fields only), and
+`PatrolDetailPage` (view, edit/delete, and full waypoint management: list,
+add with auto-suggested sequence, remove) under `src/pages/patrols/`.
+Verified end-to-end in a real browser: list/filter/pagination, viewing a
+seeded patrol's waypoints, adding and removing a waypoint, and — after
+finding and fixing the negative-coordinate bug — confirming a waypoint
+typed with a real negative longitude saved correctly.
+
+**You should be able to answer:**
+1. Why does typing `-1.3` character-by-character into a naively-controlled
+   number input lose the minus sign, when setting the same value
+   programmatically (e.g. via a test tool) doesn't reveal the bug?
+2. Why is the fix "store the raw string, parse once at submit" rather
+   than "just use `type='number'` more carefully"?
+3. Why don't waypoints get a `PATCH`-style bulk update instead of separate
+   add/remove calls?
+
+**Checkpoint questions:** see the end of the Lesson 13 chat message.
+
+---
+
+*(Further lessons will be appended here as we build: reports, AI drafting
+placeholder, security deep dive, and demo polish.)*
