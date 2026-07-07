@@ -39,3 +39,17 @@ class SourceReliability(str, Enum):
     D = "D"
     E = "E"
     F = "F"
+
+
+class PatrolType(str, Enum):
+    foot = "foot"
+    mobile = "mobile"
+    riverine = "riverine"
+    air = "air"
+
+
+class PatrolStatus(str, Enum):
+    planned = "planned"
+    active = "active"
+    completed = "completed"
+    cancelled = "cancelled"

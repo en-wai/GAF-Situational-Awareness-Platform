@@ -64,13 +64,44 @@ either is present (enforced by the schema, not just convention).
 Hard delete. Restricted to `admin` only — this is the one incident action
 even `brigade`/`battalion` roles can't do.
 
+### `GET /patrols`
+List patrols, newest `start_time` first. Filters: `region_id`,
+`patrol_type`, `status`; `limit`/`offset` pagination. List items omit
+`waypoints` (returned as `[]`) to avoid an N+1 query per row — fetch the
+detail endpoint for the actual route.
+
+### `GET /patrols/{id}`
+Single patrol with its full ordered `waypoints` array, or `404`.
+
+### `POST /patrols`
+Creates a patrol. `patrol_code` (e.g. `PTL-2026-0009`) is server-generated.
+Accepts an optional embedded `waypoints` array to create the route in the
+same call. Restricted to `admin`, `army_hq`, `brigade`, `battalion`.
+
+### `PATCH /patrols/{id}`
+Partial update of patrol fields only — waypoints are managed through their
+own endpoints below, not through this one.
+
+### `DELETE /patrols/{id}`
+Hard delete, `admin` only. Waypoints cascade-delete automatically (`ON
+DELETE CASCADE` in the schema) — no separate cleanup call needed.
+
+### `POST /patrols/{id}/waypoints`
+Adds a single waypoint to an existing patrol. `sequence` must be unique
+per patrol (`400` on collision).
+
+### `DELETE /patrols/{id}/waypoints/{waypoint_id}`
+Removes a single waypoint.
+
 ## Auditing (Lesson 6)
 
-Every login and every incident create/update/delete writes a row to
-`audit_log` (`LOGIN_SUCCESS`, `CREATE_INCIDENT`, `UPDATE_INCIDENT`,
-`DELETE_INCIDENT`) in the same DB transaction as the action itself, via
-`app/audit.py`'s `log_audit()`. `UPDATE_INCIDENT` records exactly which
-fields changed in the `details` JSONB column.
+Every login, every incident create/update/delete, and every patrol/waypoint
+create/update/delete writes a row to `audit_log` (`LOGIN_SUCCESS`,
+`CREATE_INCIDENT`, `UPDATE_INCIDENT`, `DELETE_INCIDENT`, `CREATE_PATROL`,
+`UPDATE_PATROL`, `DELETE_PATROL`, `ADD_WAYPOINT`, `DELETE_WAYPOINT`) in the
+same DB transaction as the action itself, via `app/audit.py`'s
+`log_audit()`. Update actions record exactly which fields changed in the
+`details` JSONB column.
 
 ## Conventions (established Lesson 4, applies to every future endpoint)
 

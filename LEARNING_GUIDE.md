@@ -261,6 +261,53 @@ after delete, and every action showing up correctly in `audit_log`
 
 ---
 
-*(Further lessons will be appended here as we build: patrol CRUD API,
-facilities API, frontend scaffold, dashboard, map, patrol planning,
-reports, AI drafting placeholder, security deep dive, and demo polish.)*
+## Lesson 7 — Patrol CRUD API
+
+**Objective:** Extend the same CRUD/RBAC/audit pattern from Lesson 6 to a
+one-to-many relationship — a patrol with an ordered list of waypoints.
+
+**Key concepts:**
+- The list endpoint deliberately omits waypoints (`waypoints: []` on every
+  row) — fetching every patrol's route on a list view would be an N+1
+  query for data nobody's looking at yet. The detail endpoint is where the
+  real route shows up.
+- Waypoints get their own sub-resource endpoints
+  (`POST/DELETE /patrols/{id}/waypoints[/{waypoint_id}]`) rather than being
+  folded into the patrol's `PATCH` body — diffing "here's the *entire* new
+  waypoint array, figure out what changed" is much messier than "add one"
+  / "remove one," especially once a frontend is doing this interactively.
+- `ON DELETE CASCADE` (set on `patrol_waypoints.patrol_id` back in Lesson 2)
+  means deleting a patrol needs zero application-level cleanup code for its
+  waypoints — verified by confirming 0 orphaned waypoint rows after a
+  patrol delete.
+- Creating a patrol can optionally embed its initial `waypoints` array in
+  the same `POST` call — convenient for the common case (planning a patrol
+  with its route already known) without forcing a create-then-N-waypoint-
+  calls dance every time.
+
+**What we built:** `backend/app/schemas/patrols.py` (`WaypointIn/Out`,
+`PatrolCreate/Update/Out`), `PatrolType`/`PatrolStatus` enums, and
+`backend/app/api/patrols.py` (`GET/POST /patrols`, `GET/PATCH/DELETE
+/patrols/{id}`, `POST/DELETE /patrols/{id}/waypoints[/{waypoint_id}]`).
+Verified end-to-end: list/detail against the Lesson 3 seed patrols,
+creating a patrol with two embedded waypoints, updating status, adding a
+waypoint, a duplicate-sequence rejection (`400`), deleting a waypoint,
+RBAC blocking non-admin delete (`403`), and confirming cascade delete left
+zero orphaned waypoint rows. Every action shows up correctly in
+`audit_log`.
+
+**You should be able to answer:**
+1. Why does the list endpoint return `waypoints: []` instead of the real
+   route, and where do you actually get the real route?
+2. Why are waypoints managed through their own endpoints instead of being
+   part of the patrol's `PATCH` body?
+3. What would deleting a patrol require, code-wise, if
+   `patrol_waypoints.patrol_id` *didn't* have `ON DELETE CASCADE`?
+
+**Checkpoint questions:** see the end of the Lesson 7 chat message.
+
+---
+
+*(Further lessons will be appended here as we build: facilities API,
+frontend scaffold, dashboard, map, patrol planning, reports, AI drafting
+placeholder, security deep dive, and demo polish.)*
