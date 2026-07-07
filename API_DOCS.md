@@ -40,6 +40,38 @@ Returns the current user, resolved from the bearer token. Requires
   restrict actions by role (`admin`, `army_hq`, `brigade`, `battalion`,
   `observer`).
 
+### `GET /incidents`
+List incidents, newest `occurred_at` first. Query filters: `region_id`,
+`incident_type`, `priority`, `status`, `verification_status` (all optional,
+combined with AND), plus `limit`/`offset` pagination. Returns
+`{"total": <int>, "items": [...]}`. Requires any authenticated role,
+including `observer` (read-only).
+
+### `GET /incidents/{id}`
+Single incident by ID, or `404`. Same role requirement as the list endpoint.
+
+### `POST /incidents`
+Creates an incident. `incident_code` (e.g. `INC-2026-0021`) is generated
+server-side, never client-supplied. Restricted to `admin`, `army_hq`,
+`brigade`, `battalion` — `observer` cannot create.
+
+### `PATCH /incidents/{id}`
+Partial update — only send the fields you're changing. Same write-role
+restriction as create. `latitude`/`longitude` must be supplied together if
+either is present (enforced by the schema, not just convention).
+
+### `DELETE /incidents/{id}`
+Hard delete. Restricted to `admin` only — this is the one incident action
+even `brigade`/`battalion` roles can't do.
+
+## Auditing (Lesson 6)
+
+Every login and every incident create/update/delete writes a row to
+`audit_log` (`LOGIN_SUCCESS`, `CREATE_INCIDENT`, `UPDATE_INCIDENT`,
+`DELETE_INCIDENT`) in the same DB transaction as the action itself, via
+`app/audit.py`'s `log_audit()`. `UPDATE_INCIDENT` records exactly which
+fields changed in the `details` JSONB column.
+
 ## Conventions (established Lesson 4, applies to every future endpoint)
 
 - All request/response bodies are validated Pydantic schemas — no raw dicts.

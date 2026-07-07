@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 
-from app.api import auth, health
+from app.api import auth, health, incidents
 
 app = FastAPI(
     title="GAF Operational Awareness Platform (Demo) API",
@@ -10,6 +10,7 @@ app = FastAPI(
 
 app.include_router(health.router, tags=["health"])
 app.include_router(auth.router)
+app.include_router(incidents.router)
 
 
 @app.get("/")

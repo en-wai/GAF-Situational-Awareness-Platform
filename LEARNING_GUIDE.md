@@ -206,7 +206,61 @@ correctly return `401`.
 
 ---
 
-*(Further lessons will be appended here as we build: incident CRUD API,
-patrol CRUD API, facilities API, frontend scaffold, dashboard, map, patrol
-planning, reports, AI drafting placeholder, security deep dive, and demo
-polish.)*
+## Lesson 6 — Incident CRUD API
+
+**Objective:** Build the first real data endpoints — full create/read/
+update/delete for incidents, enforced by the RBAC machinery from Lesson 5,
+and backed by an actual audit trail.
+
+**Key concepts:**
+- Pydantic `Enum`-backed fields (`IncidentType`, `Priority`, etc. in
+  `app/schemas/enums.py`) mirror the database's `CHECK` constraints exactly
+  — invalid values get rejected with a clear `422` before ever reaching
+  SQL, *and* Swagger UI renders them as dropdowns instead of free-text
+  boxes, which matters for a form nobody's supposed to be typing raw
+  enum strings into.
+- `incident_code` is generated server-side (`INC-<year>-<seq>`), never
+  accepted from the client — the same reasoning as auto-increment IDs:
+  don't let a client dictate an identifier the server is responsible for.
+- Dynamic `SET`/`WHERE` clause building in `update_incident`/`list_incidents`
+  only interpolates *column names* that come from a fixed, developer-defined
+  set (Pydantic model fields, query param names) — never raw user input —
+  which is what keeps `f"{key} = :{key}"` safe from SQL injection despite
+  looking similar to a classic injection bug.
+- `observer` is read-only by design: it's in the roles allowed to `GET`
+  but excluded from `WRITE_ROLES`. `DELETE` is even narrower — `admin`
+  only — modeled as "everyone who can edit a record can't necessarily
+  destroy it."
+- Filled the gap from Lesson 5: `DATABASE_SCHEMA.md` always said audit
+  logging starts "in the authentication lesson," but Lesson 5 didn't
+  actually write to `audit_log`. Lesson 6 added `app/audit.py`'s
+  `log_audit()`, used by both `/auth/login` (`LOGIN_SUCCESS`) and every
+  incident mutation — each write happens in the *same transaction* as the
+  action it records, so an audit entry can never exist without its action
+  (or vice versa).
+
+**What we built:** `backend/app/schemas/enums.py`, `backend/app/schemas/
+incidents.py`, `backend/app/api/incidents.py` (`GET/POST /incidents`,
+`GET/PATCH/DELETE /incidents/{id}`), `backend/app/audit.py`, plus the
+retroactive `LOGIN_SUCCESS` audit call in `auth.py`. Verified end-to-end:
+listing with filters, geometry round-tripping correctly through
+`latitude`/`longitude`, auto-generated incident codes, RBAC blocking a
+`brigade` user from deleting (403) while allowing `admin` to (204), a 404
+after delete, and every action showing up correctly in `audit_log`
+(including the exact changed fields for updates).
+
+**You should be able to answer:**
+1. Why is it safe to build `f"{key} = :{key}"` from `fields.items()` here,
+   when string-building SQL is usually the textbook injection mistake?
+2. Why does `observer` still need `Depends(require_role(...))` on `GET`
+   endpoints instead of just `Depends(get_current_user)`?
+3. Why record the audit log entry in the same transaction/commit as the
+   action, instead of as a separate write afterward?
+
+**Checkpoint questions:** see the end of the Lesson 6 chat message.
+
+---
+
+*(Further lessons will be appended here as we build: patrol CRUD API,
+facilities API, frontend scaffold, dashboard, map, patrol planning,
+reports, AI drafting placeholder, security deep dive, and demo polish.)*

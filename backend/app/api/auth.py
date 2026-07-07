@@ -3,6 +3,7 @@ from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.audit import log_audit
 from app.database import get_db
 from app.dependencies import get_current_user
 from app.schemas.auth import TokenResponse, UserOut
@@ -39,6 +40,10 @@ async def login(
         )
 
     token = create_access_token(user_id=user["id"], username=user["username"], role=user["role"])
+
+    await log_audit(db, user_id=user["id"], action="LOGIN_SUCCESS")
+    await db.commit()
+
     return TokenResponse(access_token=token)
 
 
