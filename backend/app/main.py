@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import auth, dashboard, facilities, health, incidents, maps, patrols, regions
+from app.api import auth, dashboard, facilities, health, incidents, maps, patrols, regions, reports
 from app.config import settings
 
 app = FastAPI(
@@ -30,6 +30,7 @@ app.include_router(facilities.router)
 app.include_router(dashboard.router)
 app.include_router(maps.router)
 app.include_router(regions.router)
+app.include_router(reports.router)
 
 
 @app.get("/")

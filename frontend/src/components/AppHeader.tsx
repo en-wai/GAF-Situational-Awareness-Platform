@@ -29,6 +29,9 @@ export function AppHeader() {
           <NavLink to="/patrols" className={NAV_LINK_CLASS}>
             Patrols
           </NavLink>
+          <NavLink to="/reports" className={NAV_LINK_CLASS}>
+            Reports
+          </NavLink>
         </nav>
       </div>
       <div className="flex items-center gap-4">

@@ -647,5 +647,58 @@ typed with a real negative longitude saved correctly.
 
 ---
 
-*(Further lessons will be appended here as we build: reports, AI drafting
+## Lesson 14 — Reports
+
+**Objective:** Four read-only report views (SITREP, weekly summary, patrol
+summary, hotspots) that aggregate existing data server-side rather than
+having the frontend re-derive summaries from full record lists.
+
+**Key concepts:**
+- **Defaults that match the data, not the wall clock.** Every report
+  accepts a date range, but when the caller omits it, the backend defaults
+  to the *actual span of the underlying data* (`MIN`/`MAX` of
+  `occurred_at` or `start_time`) instead of a naive "last 7 days from
+  today." This demo's seed incidents are all dated months before this
+  environment's current date — a rolling-window default would render an
+  empty, seemingly-broken report the first time anyone opens the page.
+  This is a general lesson for any demo/seed-backed system: don't assume
+  "recent" data is actually recent relative to wall-clock time.
+- Incident **type** (9 values) is treated as a magnitude comparison
+  ("which types are most common this period"), not an identity
+  distinction — rendered as a single sequential hue rather than forcing 9
+  categorical colors past the token ceiling (dataviz skill, `choosing-a-
+  form.md`). Priority and status breakdowns, by contrast, reuse the exact
+  colors from the Lesson 10 dashboard and Lesson 11 map, so a color means
+  the same thing everywhere in the app.
+- SITREP's "active patrols" section is deliberately *not* date-filtered —
+  "active" is a current state, not a historical event, so it always shows
+  what's active right now regardless of which day's SITREP you're viewing.
+- Reports are plain aggregate SQL queries (`GROUP BY`, `MIN`/`MAX`), not a
+  new abstraction — consistent with every other endpoint in this backend
+  (no ORM models, raw parameterized SQL throughout).
+
+**What we built:** `backend/app/api/reports.py` and `backend/app/schemas/
+reports.py` (`GET /reports/{sitrep,weekly-summary,patrol-summary,
+hotspots}`); `frontend/src/api/reports.ts` and `ReportsPage.tsx` (tabbed
+UI, one view per report, each with its own date control(s) that start
+populated with the backend's computed defaults). Verified in a real
+browser: all four tabs render populated results with correct colors,
+counts, and rankings against the Lesson 3 seed data on first load, with no
+manual date adjustment needed.
+
+**You should be able to answer:**
+1. Why would a "last 7 days" default have made this feature look broken
+   the first time someone opened it, and why doesn't the fix generalize to
+   "just default it to a wider window"?
+2. Why does incident type use a single sequential hue here while incident
+   priority and status use the same categorical/status colors as the
+   dashboard?
+3. Why doesn't the SITREP's active-patrols list get filtered by the
+   selected report date?
+
+**Checkpoint questions:** see the end of the Lesson 14 chat message.
+
+---
+
+*(Further lessons will be appended here as we build: AI drafting
 placeholder, security deep dive, and demo polish.)*

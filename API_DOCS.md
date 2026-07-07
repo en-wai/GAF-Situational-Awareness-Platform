@@ -147,6 +147,21 @@ reference data (Lesson 2/3) — added in Lesson 12 because every write form
 (incidents, and later patrols/facilities) needs it for a region dropdown,
 and nothing had exposed it via the API until then.
 
+### `GET /reports/sitrep`, `/reports/weekly-summary`, `/reports/patrol-summary`, `/reports/hotspots`
+Four read-only report endpoints (Lesson 14), same role set as the list
+endpoints. All accept optional date-range query params (`report_date` for
+SITREP; `start_date`/`end_date` for the other three). **When omitted, the
+default range is the actual span of the data** (`MIN`/`MAX` of the
+relevant date column), not a literal "last 7 days from today" — this
+demo's seed data is dated months before the environment's wall-clock date,
+so a naive rolling-window default would render an empty report on first
+load. See `LEARNING_GUIDE.md` Lesson 14.
+
+- `sitrep`: incidents on one day + currently active patrols (regardless of date).
+- `weekly-summary`: incident/patrol counts and breakdowns over a range.
+- `patrol-summary`: full patrol list (incl. `report_summary`) over a range.
+- `hotspots`: incident counts by region over a range, ranked descending, with a per-region priority breakdown.
+
 ## CORS (Lesson 9)
 
 The frontend (`http://localhost:5173`) and API (`http://localhost:8000`)

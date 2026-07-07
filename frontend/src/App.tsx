@@ -9,6 +9,7 @@ import { MapPage } from "./pages/MapPage";
 import { PatrolDetailPage } from "./pages/patrols/PatrolDetailPage";
 import { PatrolFormPage } from "./pages/patrols/PatrolFormPage";
 import { PatrolsListPage } from "./pages/patrols/PatrolsListPage";
+import { ReportsPage } from "./pages/ReportsPage";
 import { ProtectedRoute } from "./routes/ProtectedRoute";
 
 export default function App() {
@@ -94,6 +95,14 @@ export default function App() {
             element={
               <ProtectedRoute>
                 <PatrolFormPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/reports"
+            element={
+              <ProtectedRoute>
+                <ReportsPage />
               </ProtectedRoute>
             }
           />
