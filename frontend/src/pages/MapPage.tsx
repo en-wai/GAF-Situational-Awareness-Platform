@@ -1,9 +1,10 @@
 import "leaflet/dist/leaflet.css";
 import { useEffect, useMemo, useState } from "react";
 import { CircleMarker, MapContainer, Polyline, Popup, TileLayer } from "react-leaflet";
-import { fetchMapData, type MapData } from "../api/map";
+import { fetchMapData, type MapData, type MapPatrol } from "../api/map";
 import { AppHeader } from "../components/AppHeader";
 import { FACILITY_COLOR, PATROL_STATUS_COLORS, PRIORITY_COLORS, PRIORITY_ORDER, PATROL_STATUS_ORDER } from "../lib/colors";
+import { fetchRoadRoute } from "../lib/routing";
 
 // Ghana's approximate geographic center — frames the whole country at this
 // zoom level given the seed data's spread (Lesson 3) from the coast to the
@@ -13,6 +14,54 @@ const DEFAULT_ZOOM = 7;
 
 function allOf(order: [string, string][]): Set<string> {
   return new Set(order.map(([key]) => key));
+}
+
+// Renders a patrol's route, snapped to the road network for foot/mobile
+// patrols (via OSRM) with a straight-line fallback if the lookup is
+// unavailable or inapplicable (e.g. riverine/air patrols, which don't
+// follow roads).
+function PatrolRoute({ patrol }: { patrol: MapPatrol }) {
+  const sortedWaypoints = useMemo(
+    () => patrol.waypoints.slice().sort((a, b) => a.sequence - b.sequence),
+    [patrol.waypoints],
+  );
+  const straightLine = useMemo<[number, number][]>(
+    () => sortedWaypoints.map((wp) => [wp.latitude, wp.longitude]),
+    [sortedWaypoints],
+  );
+
+  const [roadRoute, setRoadRoute] = useState<[number, number][] | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    setRoadRoute(null);
+    fetchRoadRoute(sortedWaypoints, patrol.patrol_type).then((route) => {
+      if (!cancelled) setRoadRoute(route);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [sortedWaypoints, patrol.patrol_type]);
+
+  return (
+    <Polyline
+      positions={roadRoute ?? straightLine}
+      pathOptions={{ color: PATROL_STATUS_COLORS[patrol.status], weight: 3 }}
+    >
+      <Popup>
+        <div className="space-y-0.5">
+          <p className="font-semibold">{patrol.patrol_code}</p>
+          <p className="text-xs">{patrol.objective}</p>
+          <p className="text-xs">
+            {patrol.patrol_type} · {patrol.status.replaceAll("_", " ")}
+          </p>
+          <p className="text-xs text-slate-600">
+            {patrol.team_unit} · {patrol.region_name}
+          </p>
+        </div>
+      </Popup>
+    </Polyline>
+  );
 }
 
 export function MapPage() {
@@ -164,30 +213,7 @@ export function MapPage() {
               </CircleMarker>
             ))}
 
-          {showPatrols &&
-            visiblePatrols.map((patrol) => (
-              <Polyline
-                key={`patrol-${patrol.id}`}
-                positions={patrol.waypoints
-                  .slice()
-                  .sort((a, b) => a.sequence - b.sequence)
-                  .map((wp) => [wp.latitude, wp.longitude])}
-                pathOptions={{ color: PATROL_STATUS_COLORS[patrol.status], weight: 3 }}
-              >
-                <Popup>
-                  <div className="space-y-0.5">
-                    <p className="font-semibold">{patrol.patrol_code}</p>
-                    <p className="text-xs">{patrol.objective}</p>
-                    <p className="text-xs">
-                      {patrol.patrol_type} · {patrol.status.replaceAll("_", " ")}
-                    </p>
-                    <p className="text-xs text-slate-600">
-                      {patrol.team_unit} · {patrol.region_name}
-                    </p>
-                  </div>
-                </Popup>
-              </Polyline>
-            ))}
+          {showPatrols && visiblePatrols.map((patrol) => <PatrolRoute key={`patrol-${patrol.id}`} patrol={patrol} />)}
 
           {showFacilities &&
             data?.facilities.map((facility) => (
